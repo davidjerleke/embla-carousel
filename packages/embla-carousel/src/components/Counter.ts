@@ -1,5 +1,4 @@
 import { Limit } from './Limit'
-import { mathAbs } from './utils'
 
 export type CounterType = {
   get: () => number
@@ -18,7 +17,7 @@ export function Counter(
   let counter = normalize(start)
 
   function normalize(input: number): number {
-    return !loop ? clamp(input) : mathAbs((loopEnd + input) % loopEnd)
+    return !loop ? clamp(input) : ((input % loopEnd) + loopEnd) % loopEnd
   }
 
   function get(): number {
