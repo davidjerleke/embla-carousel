@@ -6,6 +6,7 @@ import { mathAbs, WindowType } from './utils'
 export type ResizeHandlerType = {
   init: (ownerWindow: WindowType) => void
   destroy: () => void
+  scheduleFrame: (callback: () => void) => void
 }
 
 export function ResizeHandler(
@@ -49,12 +50,13 @@ export function ResizeHandler(
   }
 
   function scheduleFrame(callback: () => void): void {
-    if (!frameId) {
-      frameId = windowInstance.requestAnimationFrame(() => {
-        frameId = 0
-        if (!destroyed) callback()
-      })
-    }
+    if (frameId) return
+    if (!windowInstance) return
+
+    frameId = windowInstance.requestAnimationFrame(() => {
+      frameId = 0
+      if (!destroyed) callback()
+    })
   }
 
   function onResize(entries: ResizeObserverEntry[]): void {
@@ -81,7 +83,8 @@ export function ResizeHandler(
 
   const self: ResizeHandlerType = {
     init,
-    destroy
+    destroy,
+    scheduleFrame
   }
   return self
 }

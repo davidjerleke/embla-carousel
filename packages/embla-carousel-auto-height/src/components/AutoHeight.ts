@@ -30,6 +30,7 @@ function AutoHeight(userOptions: AutoHeightOptionsType = {}): AutoHeightType {
   function pluginIsActive(): boolean {
     if (isSsr) return false
     if (destroyed) return false
+    if (emblaApi.internalEngine().options.axis === 'y') return false
     return options.active
   }
 
@@ -47,14 +48,9 @@ function AutoHeight(userOptions: AutoHeightOptionsType = {}): AutoHeightType {
     options = optionsAtMedia(allOptions)
     isSsr = emblaApi.internalEngine().isSsr
 
-    const {
-      options: { axis },
-      slideRects
-    } = emblaApi.internalEngine()
-
     if (!pluginIsActive()) return
-    if (axis === 'y') return
 
+    const { slideRects } = emblaApi.internalEngine()
     isEventSelect = options.heightEvent === 'select'
     heightEvents = getHeightEvents()
     slideHeights = slideRects.map((slideRect) => slideRect.height)
@@ -122,7 +118,8 @@ function AutoHeight(userOptions: AutoHeightOptionsType = {}): AutoHeightType {
       const diffHeight = Math.abs(newHeight - currentHeight)
 
       if (diffHeight >= 0.5) {
-        emblaApi.reInit()
+        const { scheduleFrame } = emblaApi.internalEngine().resizeHandler
+        scheduleFrame(() => emblaApi.reInit())
         return false
       }
     }
