@@ -156,6 +156,7 @@ function AutoScroll(userOptions: AutoScrollOptionsType = {}): AutoScrollType {
     const { ownerWindow } = engine.nodeHandler
 
     if (!ownerWindow) return
+    emblaApi.off('settle', settle)
     if (!autoScrollRunning) return
     const event = emblaApi.createEvent('autoscroll:stop', null)
     event.emit()
@@ -297,7 +298,7 @@ function AutoScroll(userOptions: AutoScrollOptionsType = {}): AutoScrollType {
   }
 
   function stop(): void {
-    if (autoScrollRunning) stopAutoScroll()
+    stopAutoScroll()
   }
 
   function reset(): void {
