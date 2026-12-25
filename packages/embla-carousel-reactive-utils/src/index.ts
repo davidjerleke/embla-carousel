@@ -1,5 +1,1 @@
-export {
-  areOptionsEqual,
-  sortAndMapPluginToOptions,
-  arePluginsEqual
-} from './components/utils'
+export { areOptionsEqual, arePluginsEqual } from './components/utils'
