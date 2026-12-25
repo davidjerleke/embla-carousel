@@ -1,4 +1,10 @@
-import { isObject, isRecord, areOptionsEqual } from '../components/utils'
+import { EmblaPluginType } from 'embla-carousel'
+import {
+  isObject,
+  isRecord,
+  areOptionsEqual,
+  arePluginsEqual
+} from '../components/utils'
 
 const matchMediaQuery = '(min-width: 768px)'
 const notMatchMediaQuery = '(min-width: 992px)'
@@ -222,5 +228,35 @@ describe('areOptionsEqual', () => {
       const optionsAreEqual = areOptionsEqual(optionsA, optionsB)
       expect(optionsAreEqual).toBe(true)
     })
+  })
+})
+
+describe('arePluginsEqual', () => {
+  function createPlugin(
+    name: string,
+    options: EmblaPluginType['options'] = {}
+  ): EmblaPluginType {
+    return { name, options, init: () => {}, destroy: () => {} }
+  }
+
+  test('Is true for the same plugins with equal options in any order', () => {
+    const pluginsA = [createPlugin('autoplay'), createPlugin('fade')]
+    const pluginsB = [createPlugin('fade'), createPlugin('autoplay')]
+
+    expect(arePluginsEqual(pluginsA, pluginsB)).toBe(true)
+  })
+
+  test('Is false for the same plugin with different options', () => {
+    const pluginsA = [createPlugin('fade', { active: true })]
+    const pluginsB = [createPlugin('fade', { active: false })]
+
+    expect(arePluginsEqual(pluginsA, pluginsB)).toBe(false)
+  })
+
+  test('Is false for different plugins with equal options', () => {
+    const pluginsA = [createPlugin('autoplay')]
+    const pluginsB = [createPlugin('fade')]
+
+    expect(arePluginsEqual(pluginsA, pluginsB)).toBe(false)
   })
 })
