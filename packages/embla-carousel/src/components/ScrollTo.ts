@@ -29,6 +29,12 @@ export function ScrollTo(
     const sourceSnap = indexCurrent.get()
     const hasIndexChanged = targetSnap !== sourceSnap
 
+    // Set before moving, an instant scroll emits events synchronously
+    if (hasIndexChanged) {
+      indexPrevious.set(sourceSnap)
+      indexCurrent.set(targetSnap)
+    }
+
     if (targetDisplacement) {
       targetVector.add(targetDisplacement)
 
@@ -42,9 +48,6 @@ export function ScrollTo(
     }
 
     if (hasIndexChanged) {
-      indexPrevious.set(sourceSnap)
-      indexCurrent.set(targetSnap)
-
       const event = eventHandler.createEvent('select', {
         targetSnap,
         sourceSnap

@@ -197,6 +197,18 @@ describe('➡️  EventHandler', () => {
       expect(callback).toHaveBeenCalledTimes(1)
     })
 
+    test('Reports the new snap to scroll callbacks on an instant goTo()', () => {
+      const emblaApi = EmblaCarousel(mockTestElements(FIXTURE_EVENTS))
+      const snaps: number[][] = []
+
+      emblaApi.on('scroll', () => {
+        snaps.push([emblaApi.selectedSnap(), emblaApi.previousSnap()])
+      })
+      emblaApi.goTo(1, true)
+
+      expect(snaps).toEqual([[1, 0]])
+    })
+
     test('Will emit events immediately BEFORE destroy ends', () => {
       const emblaApi = EmblaCarousel(mockTestElements(FIXTURE_EVENTS))
       const selectEvent = emblaApi.createEvent('select', {
