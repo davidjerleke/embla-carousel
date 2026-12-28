@@ -33,13 +33,8 @@ export function areOptionsEqual(
   })
 }
 
-export function sortAndMapPluginToOptions(
-  plugins: EmblaPluginType[]
-): EmblaPluginType['options'][] {
-  return plugins
-    .concat()
-    .sort((a, b) => (a.name > b.name ? 1 : -1))
-    .map((plugin) => plugin.options)
+function sortPluginsByName(plugins: EmblaPluginType[]): EmblaPluginType[] {
+  return plugins.concat().sort((a, b) => (a.name > b.name ? 1 : -1))
 }
 
 export function arePluginsEqual(
@@ -48,11 +43,12 @@ export function arePluginsEqual(
 ): boolean {
   if (pluginsA.length !== pluginsB.length) return false
 
-  const optionsA = sortAndMapPluginToOptions(pluginsA)
-  const optionsB = sortAndMapPluginToOptions(pluginsB)
+  const sortedPluginsA = sortPluginsByName(pluginsA)
+  const sortedPluginsB = sortPluginsByName(pluginsB)
 
-  return optionsA.every((optionA, index) => {
-    const optionB = optionsB[index]
-    return areOptionsEqual(optionA, optionB)
+  return sortedPluginsA.every((pluginA, index) => {
+    const pluginB = sortedPluginsB[index]
+    if (pluginA.name !== pluginB.name) return false
+    return areOptionsEqual(pluginA.options, pluginB.options)
   })
 }
