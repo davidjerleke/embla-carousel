@@ -106,7 +106,12 @@ export function EventHandler(): EventHandlerType {
     detail: EmblaEventListType[EventType]
   ): boolean {
     const event = createEventModel(type, detail)
-    return getStore(type).every((handler) => handler(api, event) !== false)
+    return getStore(type).every((handler) => {
+      // A handler removed by an earlier handler during this emit
+      // (or by clear()) must not be called for this emit.
+      if (!getStore(type).includes(handler)) return true
+      return handler(api, event) !== false
+    })
   }
 
   function on<EventType extends keyof EmblaEventListType>(
