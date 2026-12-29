@@ -43,8 +43,11 @@ export function DragTracker(axis: AxisType): DragTrackerType {
     const diff = readPoint(evt) - readPoint(lastEvent)
     const expired = readTime(evt) - readTime(startEvent) > logInterval
 
+    // Restart the window at the previous move, not at this one. If this is the
+    // last move before the release, start and last would otherwise be the same
+    // event and a fast swipe would be measured as having no velocity.
+    if (expired) startEvent = lastEvent
     lastEvent = evt
-    if (expired) startEvent = evt
     return diff
   }
 
