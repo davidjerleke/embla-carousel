@@ -197,6 +197,21 @@ describe('➡️  EventHandler', () => {
       expect(callback).toHaveBeenCalledTimes(1)
     })
 
+    test('Will NOT fire a callback removed by an earlier callback during the same emit', () => {
+      const emblaApi = EmblaCarousel(mockTestElements(FIXTURE_EVENTS))
+      const callback2 = jest.fn()
+      const callback1 = jest.fn(() => {
+        emblaApi.off('select', callback2)
+      })
+
+      emblaApi.on('select', callback1)
+      emblaApi.on('select', callback2)
+      emblaApi.goToNext()
+
+      expect(callback1).toHaveBeenCalledTimes(1)
+      expect(callback2).toHaveBeenCalledTimes(0)
+    })
+
     test('Will emit events immediately BEFORE destroy ends', () => {
       const emblaApi = EmblaCarousel(mockTestElements(FIXTURE_EVENTS))
       const selectEvent = emblaApi.createEvent('select', {
