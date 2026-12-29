@@ -191,16 +191,17 @@ function Fade(userOptions: FadeOptionsType = {}): FadeType {
   }
 
   function setOpacity(index: number): void {
-    const { scrollSnaps, containerRect, scrollSnapList } =
+    const { scrollSnaps, containerRect, scrollSnapList, axis } =
       emblaApi.internalEngine()
     const slidesInSnap = scrollSnapList.slidesBySnap[index]
+    const hiddenPosition = axis.getSize(containerRect) + 2
     const opacity = opacities[index]
 
     slidesInSnap.forEach((slideIndex) => {
       const slideStyle = emblaApi.slideNodes()[slideIndex].style
       const roundedOpacity = parseFloat(opacity.toFixed(2))
       const hasOpacity = roundedOpacity > noOpacity
-      const position = hasOpacity ? scrollSnaps[index] : containerRect.width + 2
+      const position = hasOpacity ? scrollSnaps[index] : hiddenPosition
       const transform = getSlideTransform(position)
 
       if (hasOpacity) slideStyle.transform = transform
@@ -215,7 +216,7 @@ function Fade(userOptions: FadeOptionsType = {}): FadeType {
   function setProgress(fadeIndex: number, opacity: number): void {
     const { indexCurrent, dragHandler, scrollSnaps } = emblaApi.internalEngine()
     const pointerDown = dragHandler.pointerDown()
-    const snapFraction = 1 / (scrollSnaps.length - 1)
+    const snapFraction = 1 / Math.max(1, scrollSnaps.length - 1)
 
     let indexA = fadeIndex
     let indexB = pointerDown ? emblaApi.selectedSnap() : emblaApi.previousSnap()
