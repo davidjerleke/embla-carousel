@@ -1,6 +1,7 @@
 import EmblaCarousel from '../components/EmblaCarousel'
 import { mockTestElements } from './mocks'
 import { FIXTURE_SCROLL_TO_SNAP_LTR } from './fixtures/goTo-ltr.fixture'
+import { FIXTURE_LOOP_LTR_1 } from './fixtures/loop-ltr.fixture'
 
 describe('➡️  goTo - Horizontal LTR', () => {
   describe('Starts scrolling to correct snap when INSTANT parameter is FALSE and slidesToScroll is:', () => {
@@ -112,6 +113,24 @@ describe('➡️  goTo - Horizontal LTR', () => {
       }
 
       done()
+    })
+  })
+
+  describe('Wraps indexes beyond one full loop when loop is enabled:', () => {
+    test('Negative goTo and snapIndex wrap to the last snap', () => {
+      const emblaApi = EmblaCarousel(mockTestElements(FIXTURE_LOOP_LTR_1), {
+        loop: true
+      })
+      const snapCount = emblaApi.snapList().length
+      const lastIndex = snapCount - 1
+
+      expect(emblaApi.snapIndex(-snapCount - 1)).toBe(lastIndex)
+
+      emblaApi.goTo(-snapCount - 1, true)
+      expect(emblaApi.selectedSnap()).toBe(lastIndex)
+
+      emblaApi.goTo(-2 * snapCount - 1, true)
+      expect(emblaApi.selectedSnap()).toBe(lastIndex)
     })
   })
 })
