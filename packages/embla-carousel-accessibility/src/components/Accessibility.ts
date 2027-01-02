@@ -144,10 +144,7 @@ function Accessibility(
     liveRegionAttributes.removeAll()
     slidesAttributes.forEach((slideAttributes) => slideAttributes.removeAll())
     dotsAttributes.forEach((dotAttributes) => dotAttributes.removeAll())
-    focusNodesBySlide.flat().forEach((slideFocusNode) => {
-      const { focusAttributes, prevTabIndex } = slideFocusNode
-      focusAttributes.toggle('tabindex', prevTabIndex)
-    })
+    focusNodesBySlide.forEach(restoreTabIndexes)
 
     destroyed = true
   }
@@ -177,7 +174,6 @@ function Accessibility(
       const snapIndex = scrollSnapList.snapBySlide[slideIndex]
       const label = getAriaText(snapIndex, slideAriaLabel)
       const slideAttributes = slidesAttributes[slideIndex]
-      const slideFocusNodes = getChildNodes(slideNode, focusSelector)
 
       slideAttributes.connect(slideNode)
       slideAttributes.set('role', slideRole)
@@ -199,11 +195,6 @@ function Accessibility(
         },
         focusOptions
       )
-
-      focusNodesBySlide[slideIndex] = slideFocusNodes.map((focusNode) => ({
-        focusAttributes: AttributeHandler(focusNode),
-        prevTabIndex: focusNode.getAttribute('tabindex')
-      }))
     })
 
     updateTabbableSlides()
@@ -281,7 +272,7 @@ function Accessibility(
     const snapsToUpdate = [selectedSnap]
     if (selectedSnap !== previousSnap) snapsToUpdate.push(previousSnap)
 
-    updateTabbableSlides(snapsToUpdate)
+    setTabIndexes(snapsToUpdate)
     updateDotButtons(snapsToUpdate)
     updatePrevAndNextButtons()
     updateLiveRegion()
@@ -345,7 +336,32 @@ function Accessibility(
     slideAttributes.toggle('aria-hidden', isHidden && !hasFocusedElement)
   }
 
+  function restoreTabIndexes(nodes: FocusNodesBySlideType): void {
+    nodes.forEach(({ focusAttributes, prevTabIndex }) => {
+      focusAttributes.toggle('tabindex', prevTabIndex)
+    })
+  }
+
   function updateTabbableSlides(snaps: number[] = allSnaps): void {
+    const { slidesBySnap } = emblaApi.internalEngine().scrollSnapList
+    const slides = emblaApi.slideNodes()
+    const slideIndexes = snaps.flatMap((snapIndex) => slidesBySnap[snapIndex])
+
+    // Restore all requested slides before querying. A control may have moved
+    // and the plugin's tabindex="-1" can hide it from the focus selector.
+    slideIndexes.forEach((index) => restoreTabIndexes(focusNodesBySlide[index]))
+    slideIndexes.forEach((index) => {
+      const nodes = getChildNodes(slides[index], focusSelector)
+      focusNodesBySlide[index] = nodes.map((node) => ({
+        focusAttributes: AttributeHandler(node),
+        prevTabIndex: node.getAttribute('tabindex')
+      }))
+    })
+
+    setTabIndexes(snaps)
+  }
+
+  function setTabIndexes(snaps: number[]): void {
     const { slidesBySnap } = emblaApi.internalEngine().scrollSnapList
 
     snaps.forEach((snapIndex) => {
@@ -355,10 +371,9 @@ function Accessibility(
       slidesInSnap.forEach((slideIndex) => {
         const slideFocusNodes = focusNodesBySlide[slideIndex]
 
-        slideFocusNodes.forEach((slideFocusNode) => {
-          const { focusAttributes, prevTabIndex } = slideFocusNode
-          const tabindex = !isActive ? '-1' : prevTabIndex
-          focusAttributes.toggle('tabindex', tabindex)
+        if (isActive) return restoreTabIndexes(slideFocusNodes)
+        slideFocusNodes.forEach(({ focusAttributes }) => {
+          focusAttributes.toggle('tabindex', '-1')
         })
       })
     })
